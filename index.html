@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigitalArt — Реставруємо ваш бізнес</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Amiri:wght@400;700&family=Actor&family=Amiko&family=ADLaM+Display&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       RESET & BASE
+    ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #ff0000;
+      --red-alpha: rgba(255, 0, 0, 0.93);
+      --gray: #858585;
+      --black: #000;
+      --white: #fff;
+
+      /* animation speeds */
+      --dur-fast: .25s;
+      --dur-mid:  .5s;
+      --dur-slow: .9s;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Actor', Helvetica, sans-serif;
+      background: var(--white);
+      color: var(--black);
+      min-width: 1200px;
+      overflow-x: hidden;
+    }
+
+    a  { text-decoration: none; color: inherit; }
+    button { cursor: pointer; background: none; border: none; font: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* =====================================================================
+       ANIMATIONS
+    ===================================================================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse-border {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,0,0,.4); }
+      50%      { box-shadow: 0 0 0 10px rgba(255,0,0,0); }
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-18px); }
+    }
+
+    @keyframes chevronBounce {
+      0%,100% { transform: translateY(0) rotate(180deg); }
+      50%      { transform: translateY(4px) rotate(180deg); }
+    }
+
+    /* =====================================================================
+       HEADER
+    ===================================================================== */
+    .header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      z-index: 100;
+      animation: fadeIn var(--dur-slow) ease both;
+    }
+
+    /* Logo */
+    .logo {
+      margin-right: auto;
+      font-family: 'Abril Fatface', serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: var(--black);
+    }
+    .logo span { color: var(--red); }
+
+    /* Nav */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav__link {
+      font-family: 'Amiri', Helvetica, serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -.5px;
+      color: var(--black);
+      position: relative;
+      padding-bottom: 4px;
+      transition: color var(--dur-fast);
+    }
+    .nav__link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--red);
+      transition: width var(--dur-fast);
+    }
+    .nav__link:hover { color: var(--red); }
+    .nav__link:hover::after { width: 100%; }
+
+    /* Dropdown */
+    .nav__dropdown {
+      position: relative;
+    }
+    .nav__dropdown-btn {
+      font-family: 'Amiri', Helvetica, serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--black);
+      transition: color var(--dur-fast);
+    }
+    .nav__dropdown-btn:hover { color: var(--red); }
+
+    .nav__chevron {
+      font-size: 10px;
+      display: inline-block;
+      transition: transform var(--dur-fast);
+    }
+    .nav__dropdown-btn:hover .nav__chevron {
+      transform: rotate(180deg);
+      animation: chevronBounce .6s ease infinite;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--white);
+      border: 1px solid rgba(0,0,0,.1);
+      border-radius: 12px;
+      padding: 8px 0;
+      min-width: 160px;
+      list-style: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-fast), transform var(--dur-fast);
+      box-shadow: 0 8px 32px rgba(0,0,0,.08);
+    }
+    .nav__dropdown:hover .dropdown-menu {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .dropdown-menu li a {
+      display: block;
+      padding: 10px 20px;
+      font-family: 'Amiri', serif;
+      font-size: 15px;
+      color: var(--black);
+      transition: background var(--dur-fast), color var(--dur-fast);
+    }
+    .dropdown-menu li a:hover {
+      background: rgba(255,0,0,.05);
+      color: var(--red);
+    }
+
+    /* Phone */
+    .phone-btn {
+      font-family: 'ADLaM Display', Helvetica, sans-serif;
+      font-size: 16px;
+      color: var(--red);
+      border: 2.5px solid var(--red);
+      border-radius: 40px;
+      padding: 10px 22px;
+      transition: background var(--dur-fast), color var(--dur-fast);
+      animation: pulse-border 2.4s ease infinite;
+    }
+    .phone-btn:hover {
+      background: var(--red);
+      color: var(--white);
+      animation: none;
+    }
+
+    /* Lang */
+    .lang-btn {
+      font-family: 'Amiko', Helvetica, sans-serif;
+      font-size: 18px;
+      letter-spacing: -1px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--black);
+      margin-left: 24px;
+      transition: color var(--dur-fast);
+    }
+    .lang-btn:hover { color: var(--red); }
+
+    /* =====================================================================
+       HERO
+    ===================================================================== */
+    .hero {
+      min-height: 100vh;
+      padding: 140px 48px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Text side */
+    .hero__content { position: relative; z-index: 2; }
+
+    .hero__title {
+      font-family: 'Abril Fatface', serif;
+      font-size: 72px;
+      line-height: 1.08;
+      letter-spacing: 6px;
+      color: var(--black);
+      -webkit-text-stroke: 2px var(--black);
+      margin-bottom: 36px;
+      animation: slideRight var(--dur-slow) .15s ease both;
+    }
+
+    .hero__desc {
+      font-family: 'Actor', Helvetica, sans-serif;
+      font-size: 18px;
+      color: var(--gray);
+      line-height: 2;
+      letter-spacing: 1.2px;
+      max-width: 600px;
+      margin-bottom: 52px;
+      animation: slideRight var(--dur-slow) .3s ease both;
+    }
+
+    /* CTA */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--red-alpha);
+      color: var(--white);
+      border-radius: 40px;
+      padding: 22px 44px;
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: .5px;
+      transition: transform var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
+      animation: fadeUp var(--dur-slow) .45s ease both;
+      box-shadow: 0 4px 24px rgba(255,0,0,.25);
+    }
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 32px rgba(255,0,0,.35);
+      background: var(--red);
+    }
+    .cta-btn:active { transform: translateY(0); }
+
+    /* Hero image */
+    .hero__image-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 1.1s .2s ease both;
+    }
+    .hero__image {
+      width: 100%;
+      max-width: 600px;
+      border-radius: 24px;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    /* Decorative blobs */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: .18;
+    }
+    .blob--1 {
+      width: 500px; height: 500px;
+      background: var(--red);
+      top: -120px; right: -80px;
+      animation: float 8s ease-in-out infinite;
+    }
+    .blob--2 {
+      width: 300px; height: 300px;
+      background: #ff6b00;
+      bottom: 40px; left: -60px;
+      animation: float 6s 1s ease-in-out infinite;
+    }
+
+    /* Chat FAB */
+    .chat-fab {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      width: 64px; height: 64px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(255,0,0,.4);
+      transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+      z-index: 200;
+      animation: fadeIn 1.2s .8s ease both;
+    }
+    .chat-fab:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 32px rgba(255,0,0,.5);
+    }
+    .chat-fab svg {
+      width: 30px; height: 30px;
+      fill: none;
+      stroke: var(--white);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* =====================================================================
+       SCROLL REVEAL (JS-driven class)
+    ===================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====================================================================
+       HEADER
+  ===================================================================== -->
+  <header class="header">
+    <!-- Logo -->
+    <a href="#" class="logo">Digital<span>Art</span></a>
+
+    <!-- Nav -->
+    <nav aria-label="Головна навігація">
+      <ul class="nav">
+
+        <li class="nav__dropdown">
+          <button class="nav__dropdown-btn" aria-haspopup="true" aria-expanded="false">
+            Послуги <span class="nav__chevron">▽</span>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+            <li><a href="#" role="menuitem">SMM</a></li>
+            <li><a href="#" role="menuitem">SEO</a></li>
+            <li><a href="#" role="menuitem">Дизайн</a></li>
+            <li><a href="#" role="menuitem">Контекстна реклама</a></li>
+          </ul>
+        </li>
+
+        <li class="nav__dropdown">
+          <button class="nav__dropdown-btn" aria-haspopup="true" aria-expanded="false">
+            Про нас <span class="nav__chevron">▽</span>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+            <li><a href="#" role="menuitem">Команда</a></li>
+            <li><a href="#" role="menuitem">Місія</a></li>
+          </ul>
+        </li>
+
+        <li><a href="#" class="nav__link">Кейси</a></li>
+        <li><a href="#" class="nav__link">Вакансії</a></li>
+        <li><a href="#" class="nav__link">Контакти</a></li>
+      </ul>
+    </nav>
+
+    <!-- Phone -->
+    <a href="tel:+380680332750" class="phone-btn" style="margin-left: 40px;"
+       aria-label="Зателефонувати +38 068 033 27 50">
+      +38 (068) 033 27 50
+    </a>
+
+    <!-- Language -->
+    <button class="lang-btn" aria-label="Вибір мови" aria-haspopup="listbox">
+      UA <span style="font-size:10px;">▽</span>
+    </button>
+  </header>
+
+
+  <!-- ====================================================================
+       HERO
+  ===================================================================== -->
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+
+      <!-- Decorative blobs -->
+      <div class="blob blob--1" aria-hidden="true"></div>
+      <div class="blob blob--2" aria-hidden="true"></div>
+
+      <!-- Text -->
+      <div class="hero__content">
+        <h1 id="hero-title" class="hero__title">
+          Реставруємо<br>ваш бізнес
+        </h1>
+
+        <p class="hero__desc">
+          Ми молода Digital Агенція та любимо порівнювати себе із
+          реставраторами. Ми здуваємо пил з непрацюючих креативів,
+          створюємо нове упакування та збільшуємо кількість джерел
+          для залучення ваших клієнтів.
+        </p>
+
+        <a href="#" class="cta-btn"
+           aria-label="Отримати безкоштовну консультацію">
+          Отримати безкоштовну консультацію
+        </a>
+      </div>
+
+      <!-- Image -->
+      <div class="hero__image-wrap reveal">
+        <!--
+          Замініть src на реальне зображення з Figma.
+          Рекомендований розмір: 736×762 px.
+          Наприклад: src="assets/hero.png"
+        -->
+        <img
+          class="hero__image"
+          src="https://placehold.co/600x620/f5f5f5/cccccc?text=Hero+Image"
+          alt="DigitalArt hero"
+          width="600"
+          height="620"
+        />
+      </div>
+    </section>
+  </main>
+
+
+  <!-- ====================================================================
+       CHAT FAB
+  ===================================================================== -->
+  <button class="chat-fab" aria-label="Відкрити чат">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
+
+
+  <!-- ====================================================================
+       SCRIPTS
+  ===================================================================== -->
+  <script>
+    /* --- Scroll-reveal ------------------------------------------------- */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: .15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* --- Dropdown aria-expanded toggle --------------------------------- */
+    document.querySelectorAll('.nav__dropdown-btn').forEach(btn => {
+      const menu = btn.nextElementSibling;
+      btn.addEventListener('mouseenter', () => btn.setAttribute('aria-expanded', 'true'));
+      btn.parentElement.addEventListener('mouseleave', () => btn.setAttribute('aria-expanded', 'false'));
+    });
+  </script>
+</body>
+</html>
